@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">My Profile</h1>
+        <p class="mt-2 text-gray-600">Manage your account settings and information</p>
+    </div>
+
+    <!-- Profile Info Card -->
+    <div class="bg-white shadow-lg rounded-2xl overflow-hidden mb-8">
+        <div class="px-6 py-4 border-b border-gray-200 bg-gray-50">
+            <h3 class="text-lg font-semibold text-gray-900">Account Information</h3>
+        </div>
+        
+        <div class="p-6">
+            <div class="flex items-center space-x-4 mb-6">
+                <div class="h-16 w-16 rounded-full bg-blue-500 flex items-center justify-center">
+                    <span class="text-white text-2xl font-medium">
+                        {{ user.username|slice:":1"|upper }}
+                    </span>
+                </div>
+                <div>
+                    <h4 class="text-xl font-semibold text-gray-900">{{ user.username }}</h4>
+                    <p class="text-gray-600">{{ user.email }}</p>
+                    <div class="mt-1">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                            {% if user.is_staff %}
+                                bg-purple-100 text-purple-800
+                            {% else %}
+                                bg-blue-100 text-blue-800
+                            {% endif %}">
+                            {% if user.is_staff %}Admin{% else %}User{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4 text-sm">
+                <div>
+                    <p class="text-gray-500">Account Created</p>
+                    <p class="font-medium text-gray-900">{{ user.date_joined|date:"F d, Y" }}</p>
+                </div>
+                <div>
+                    <p class="text-gray-500">Last Login</p>
+                    <p class="font-medium text-gray-900">
+                        {% if user.last_login %}
+                            {{ user.last_login|date:"F d, Y H:i" }}
+                        {% else %}
+                            Never
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Update Username Form -->
+        <div class="bg-white shadow-lg rounded-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200 bg-gray-50">
+                <h3 class="text-lg font-semibold text-gray-900">Update Username</h3>
+                <p class="text-sm text-gray-600 mt-1">Change your display username</p>
+            </div>
+            
+            <div class="p-6">
+                <form method="post" class="space-y-4">
+                    {% csrf_token %}
+                    <input type="hidden" name="update_profile" value="1">
+                    
+                    {% if profile_form.non_field_errors %}
+                    <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+                        {% for error in profile_form.non_field_errors %}
+                        <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <div>
+                        <label for="{{ profile_form.username.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                            New Username
+                        </label>
+                        {{ profile_form.username }}
+                        {% if profile_form.username.errors %}
+                        <p class="mt-1 text-sm text-red-600">
+                            {% for error in profile_form.username.errors %}{{ error }}{% endfor %}
+                        </p>
+                        {% endif %}
+                    </div>
+                    
+                    <button type="submit" 
+                            class="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-xl text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200">
+                        Update Username
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Change Password Form -->
+        <div class="bg-white shadow-lg rounded-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-gray-200 bg-gray-50">
+                <h3 class="text-lg font-semibold text-gray-900">Change Password</h3>
+                <p class="text-sm text-gray-600 mt-1">Update your account password</p>
+            </div>
+            
+            <div class="p-6">
+                <form method="post" class="space-y-4">
+                    {% csrf_token %}
+                    <input type="hidden" name="change_password" value="1">
+                    
+                    {% if password_form.non_field_errors %}
+                    <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
+                        {% for error in password_form.non_field_errors %}
+                        <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <div>
+                        <label for="{{ password_form.current_password.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                            Current Password
+                        </label>
+                        {{ password_form.current_password }}
+                        {% if password_form.current_password.errors %}
+                        <p class="mt-1 text-sm text-red-600">
+                            {% for error in password_form.current_password.errors %}{{ error }}{% endfor %}
+                        </p>
+                        {% endif %}
+                    </div>
+                    
+                    <div>
+                        <label for="{{ password_form.new_password.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                            New Password
+                        </label>
+                        {{ password_form.new_password }}
+                        {% if password_form.new_password.errors %}
+                        <p class="mt-1 text-sm text-red-600">
+                            {% for error in password_form.new_password.errors %}{{ error }}{% endfor %}
+                        </p>
+                        {% endif %}
+                    </div>
+                    
+                    <div>
+                        <label for="{{ password_form.confirm_password.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-1">
+                            Confirm New Password
+                        </label>
+                        {{ password_form.confirm_password }}
+                        {% if password_form.confirm_password.errors %}
+                        <p class="mt-1 text-sm text-red-600">
+                            {% for error in password_form.confirm_password.errors %}{{ error }}{% endfor %}
+                        </p>
+                        {% endif %}
+                    </div>
+                    
+                    <button type="submit" 
+                            class="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-xl text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 transition-all duration-200">
+                        Change Password
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Note -->
+    <div class="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-4">
+        <div class="flex">
+            <div class="flex-shrink-0">
+                <svg class="h-5 w-5 text-blue-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                </svg>
+            </div>
+            <div class="ml-3">
+                <p class="text-sm text-blue-800">
+                    <strong>Security Tips:</strong> Choose a strong password that's at least 8 characters long and includes a mix of letters, numbers, and symbols. Never share your password with anyone.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1 class="text-2xl mb-4">Welcome, {{ user.username }}!</h1>
+<div class="space-y-2">
+    {% if user.is_staff %}
+    <p class="text-gray-600">As an admin, you can manage tickets, view chatbot logs, and update the knowledge base.</p>
+    {% else %}
+    <p class="text-gray-600">You can chat with the bot for help or create support tickets.</p>
+    {% endif %}
+    {% if not user.is_staff %}
+    <a href="{% url 'chatbot:chat' %}" class="block bg-green-500 text-white px-4 py-2 rounded">Chat with Bot</a>
+    <a href="{% url 'tickets:create_ticket' %}" class="block bg-blue-500 text-white px-4 py-2 rounded">Create Ticket</a>
+    <a href="{% url 'tickets:user_tickets' %}" class="block bg-gray-500 text-white px-4 py-2 rounded">My Tickets</a>
+    {% endif %}
+
+    {% if user.is_staff %}
+    <a href="{% url 'tickets:all_tickets' %}" class="block bg-red-500 text-white px-4 py-2 rounded">All Tickets</a>
+    <a href="{% url 'chatbot:manage_kb' %}" class="block bg-yellow-500 text-white px-4 py-2 rounded">Manage Knowledge
+        Base</a>
+    <a href="{% url 'chatbot:logs' %}" class="block bg-indigo-500 text-white px-4 py-2 rounded">Chatbot Logs</a>
+    {% endif %}
+</div>
+{% endblock %}

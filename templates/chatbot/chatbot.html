@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% block title %}Chatbot{% endblock %}
+{% block content %}
+<div class="max-w-8xl mx-auto h-[85vh] bg-white rounded-2xl shadow-xl flex flex-col overflow-hidden">
+
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-blue-600 to-indigo-700 text-white p-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-white rounded-full flex items-center justify-center">
+                🤖
+            </div>
+            <div>
+                <h2 class="text-lg font-semibold">IT Support Assistant</h2>
+                <p class="text-xs opacity-80">Online • Instant Help</p>
+            </div>
+        </div>
+        <button onclick="resetChat()" class="text-sm bg-white/20 px-3 py-1 rounded hover:bg-white/30">
+            Reset
+        </button>
+    </div>
+
+    <!-- Chat Area -->
+    <div id="chatMessages" class="flex-1 overflow-y-auto hide-scrollbar p-4 space-y-3 bg-gradient-to-br from-blue-100 to-indigo-200">
+
+        <!-- Default Message -->
+        <div class="bot-msg">
+            <div class="bubble">Hello! How can I help you today?</div>
+        </div>
+
+    </div>
+
+    <!-- Input -->
+    <div class="p-3 border-t bg-gradient-to-br from-blue-100 to-indigo-200">
+        <form id="chatForm" class="flex gap-2">
+            {% csrf_token %}
+            <input type="text" id="messageInput"
+                class="flex-1 border rounded-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="Type your message..." required />
+            <button class="bg-blue-600 text-white px-4 rounded-full hover:bg-blue-700">
+                <svg xmlns="http://www.w3.org/2000/svg" 
+                 class="h-5 w-5 transform -rotate-45" 
+                 fill="currentColor" 
+                 viewBox="0 0 24 24">
+                <path d="M2.01 21l20.99-9L2.01 3v7l15 2-15 2z" />
+            </svg>
+            </button>
+        </form>
+    </div>
+</div>
+
+<style>
+    .bubble {
+        padding: 10px 14px;
+        border-radius: 16px;
+        max-width: 70%;
+        word-wrap: break-word;
+    }
+
+    .bubble p {
+        margin: 0 0 8px 0;
+        line-height: 1.4;
+    }
+
+    .bubble p:last-child {
+        margin-bottom: 0;
+    }
+
+    .user-msg {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .user-msg .bubble {
+        background: #2563eb;
+        color: white;
+    }
+
+    .bot-msg {
+        display: flex;
+        justify-content: flex-start;
+    }
+
+    .bot-msg .bubble {
+        background: #e5e7eb;
+    }
+
+    .typing {
+        display: flex;
+        gap: 4px;
+    }
+
+    .typing span {
+        width: 6px;
+        height: 6px;
+        background: gray;
+        border-radius: 50%;
+        animation: blink 1.4s infinite;
+    }
+
+    .typing span:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+
+    .typing span:nth-child(3) {
+        animation-delay: 0.4s;
+    }
+
+    @keyframes blink {
+
+        0%,
+        80%,
+        100% {
+            opacity: 0;
+        }
+
+        40% {
+            opacity: 1;
+        }
+    }
+</style>
+
+<script>
+    const form = document.getElementById('chatForm');
+    const input = document.getElementById('messageInput');
+    const chat = document.getElementById('chatMessages');
+
+    function addMessage(text, type) {
+        const div = document.createElement('div');
+        div.className = type + '-msg';
+
+        // Format the text properly with line breaks
+        const formattedText = text
+            .replace(/\n\n/g, '</p><p>')  // Double newlines to paragraphs
+            .replace(/\n/g, '<br>')       // Single newlines to line breaks
+            .replace(/^/, '<p>')          // Start with paragraph tag
+            .replace(/$/, '</p>');        // End with paragraph tag
+
+        div.innerHTML = `<div class="bubble">${formattedText}</div>`;
+        chat.appendChild(div);
+        chat.scrollTop = chat.scrollHeight;
+    }
+
+    function showTyping() {
+        const div = document.createElement('div');
+        div.className = 'bot-msg';
+        div.id = 'typing';
+        div.innerHTML = `<div class="bubble typing">
+        <span></span><span></span><span></span>
+    </div>`;
+        chat.appendChild(div);
+        chat.scrollTop = chat.scrollHeight;
+    }
+
+    function removeTyping() {
+        const t = document.getElementById('typing');
+        if (t) t.remove();
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const message = input.value.trim();
+        if (!message) return;
+
+        addMessage(message, 'user');
+        input.value = '';
+
+        showTyping();
+
+        try {
+            console.log('Sending request...');
+            const formData = new FormData();
+            formData.append('message', message);
+            formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+
+            const res = await fetch("", {
+                method: "POST",
+                body: formData
+            });
+
+            console.log('Response status:', res.status);
+            console.log('Response headers:', res.headers);
+
+            if (!res.ok) {
+                throw new Error(`HTTP error! status: ${res.status}`);
+            }
+
+            const data = await res.json();
+            console.log('Response data:', data);
+            removeTyping();
+            addMessage(data.response, 'bot');
+
+        } catch (err) {
+            console.error('Fetch error:', err);
+            removeTyping();
+            addMessage(`Error: ${err.message}`, 'bot');
+        }
+    });
+
+    function resetChat() {
+        chat.innerHTML = `
+        <div class="bot-msg">
+            <div class="bubble">Hello! How can I help you today?</div>
+        </div>
+    `;
+    }
+</script>
+
+{% endblock %}

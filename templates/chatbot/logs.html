@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Chatbot Logs{% endblock %}
+{% block content %}
+<h2 class="text-xl mb-4">Chatbot Logs</h2>
+<ul>
+    {% for log in logs %}
+        <li class="mb-2">
+            <strong>{{ log.user.username }}</strong> at {{ log.created_at }}<br/>
+            <em>Q:</em> {{ log.message }}<br/>
+            <em>A:</em> {{ log.response }}
+        </li>
+    {% empty %}
+        <li>No logs yet.</li>
+    {% endfor %}
+</ul>
+{% endblock %}
